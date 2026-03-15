@@ -1,0 +1,9 @@
+Flask
+Flask-SQLAlchemy
+Flask-Login
+opencv-python
+numpy
+insightface
+tensorflow
+mediapipe
+scikit-learn
