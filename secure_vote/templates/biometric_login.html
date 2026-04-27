@@ -1,0 +1,229 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="focused-card fade-in" style="margin-top: 20px;">
+    <div class="card" style="padding: 40px; position: relative; overflow: hidden;">
+        <!-- Top Status Bar -->
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <div
+                    style="width: 10px; height: 10px; background: var(--primary-500); border-radius: 50%; box-shadow: 0 0 8px var(--primary-500); animation: pulse 2s infinite;">
+                </div>
+                <span
+                    style="font-size: 0.75rem; font-weight: 700; color: var(--primary-500); text-transform: uppercase; letter-spacing: 0.1em;">System
+                    Active</span>
+            </div>
+            <div class="badge badge-outline" style="font-size: 0.7rem;">Session ID: #VF-9021</div>
+        </div>
+
+        <h2 style="margin-bottom: 8px;">Biometric Verification</h2>
+        <p class="text-muted" style="margin-bottom: 32px; font-size: 0.95rem;">Please center your face within the frame
+            for identity matching.</p>
+
+        <!-- Camera Preview Container -->
+        <div class="biometric-preview">
+            <div class="scanner-active-line"></div>
+
+            <!-- Corner Markers -->
+            <div
+                style="position: absolute; top: 20px; left: 20px; width: 30px; height: 30px; border-top: 3px solid var(--primary-400); border-left: 3px solid var(--primary-400); border-radius: 4px 0 0 0;">
+            </div>
+            <div
+                style="position: absolute; top: 20px; right: 20px; width: 30px; height: 30px; border-top: 3px solid var(--primary-400); border-right: 3px solid var(--primary-400); border-radius: 0 4px 0 0;">
+            </div>
+            <div
+                style="position: absolute; bottom: 20px; left: 20px; width: 30px; height: 30px; border-bottom: 3px solid var(--primary-400); border-left: 3px solid var(--primary-400); border-radius: 0 0 0 4px;">
+            </div>
+            <div
+                style="position: absolute; bottom: 20px; right: 20px; width: 30px; height: 30px; border-bottom: 3px solid var(--primary-400); border-right: 3px solid var(--primary-400); border-radius: 0 0 4px 0;">
+            </div>
+
+            <!-- Face Overlay Circle -->
+            <div
+                style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 220px; height: 280px; border: 2px dashed rgba(255,255,255,0.3); border-radius: 50%; pointer-events: none;">
+            </div>
+
+            <!-- Camera Feed -->
+            <div
+                style="width: 100%; height: 100%; background: #000; display: flex; align-items: center; justify-content: center; overflow: hidden; border-radius: 12px;">
+                <video id="video" width="100%" height="100%" autoplay playsinline
+                    style="object-fit: cover; transform: scaleX(-1);"></video>
+            </div>
+
+            <!-- Live Indicators -->
+            <div
+                style="position: absolute; top: 20px; right: 60px; background: rgba(0,0,0,0.6); color: #fff; padding: 4px 10px; border-radius: 4px; font-size: 10px; font-weight: 600; font-family: var(--font-mono); display: flex; align-items: center; gap: 6px;">
+                <div style="width: 6px; height: 6px; background: #ea4335; border-radius: 50%;"></div>
+                LIVE
+            </div>
+        </div>
+
+        <div style="margin-bottom: 32px; text-align: left;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 12px;">
+                <div>
+                    <span
+                        style="display: block; font-size: 0.75rem; font-weight: 700; color: var(--text-secondary); text-transform: uppercase;">Identity
+                        Matching</span>
+                    <span id="statusText"
+                        style="font-size: 0.9rem; color: var(--primary-500); font-weight: 500;">Status: Ready to
+                        scan</span>
+                </div>
+                <span id="matchPercentage"
+                    style="font-size: 1.25rem; font-weight: 700; color: var(--primary-500);">0%</span>
+            </div>
+            <div class="progress-track" style="height: 10px;">
+                <div id="progressBar" class="progress-fill" style="width: 0%;"></div>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px;">
+                <div id="arcFaceCard"
+                    style="background: var(--bg-page); padding: 12px; border-radius: var(--radius-md); border-left: 3px solid var(--border-subtle);">
+                    <span style="display: block; font-size: 0.7rem; color: var(--text-secondary); font-weight: 600;">ARC
+                        FACE COINCIDENCE</span>
+                    <span id="arcFaceValue" style="font-size: 0.9rem; font-weight: 700;">-</span>
+                </div>
+                <div id="livenessCard"
+                    style="background: var(--bg-page); padding: 12px; border-radius: var(--radius-md); border-left: 3px solid var(--border-subtle);">
+                    <span
+                        style="display: block; font-size: 0.7rem; color: var(--text-secondary); font-weight: 600;">LIVENESS
+                        PROBABILITY</span>
+                    <span id="livenessValue" style="font-size: 0.9rem; font-weight: 700;">-</span>
+                </div>
+            </div>
+        </div>
+
+        <div style="margin-bottom: 16px;">
+            <input type="text" id="voterIdInput" placeholder="Enter your Voter ID"
+                style="width: 100%; padding: 12px 16px; border-radius: 8px; border: 1px solid var(--border-subtle); outline: none; margin-bottom: 12px;">
+        </div>
+
+        <button id="verifyBtn" class="btn btn-primary"
+            style="width: 100%; padding: 16px; font-size: 1rem; border-radius: var(--radius-lg);">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" style="margin-right: 8px;">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                <polyline points="22 4 12 14.01 9 11.01"></polyline>
+            </svg>
+            Submit for Final Verification
+        </button>
+
+        <div
+            style="margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--border-subtle); display: flex; justify-content: center; gap: 40px;">
+            <div style="display: flex; align-items: center; gap: 10px; opacity: 0.6;">
+                <img src="https://www.gstatic.com/images/branding/product/1x/security_gradient_48dp.png" width="20"
+                    alt="Security">
+                <span style="font-size: 0.75rem; font-weight: 600;">E2E Encrypted</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 10px; opacity: 0.6;">
+                <span style="font-size: 0.75rem; font-weight: 600;">AI Validated</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const video = document.getElementById('video');
+    const verifyBtn = document.getElementById('verifyBtn');
+    const statusText = document.getElementById('statusText');
+    const matchPercentage = document.getElementById('matchPercentage');
+    const progressBar = document.getElementById('progressBar');
+    const voterIdInput = document.getElementById('voterIdInput');
+
+    async function setupCamera() {
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+            if (video) {
+                video.srcObject = stream;
+            }
+        } catch (err) {
+            console.error("Error accessing camera:", err);
+            statusText.textContent = "Status: Camera Error";
+            statusText.style.color = "var(--error-500)";
+        }
+    }
+
+    verifyBtn.addEventListener('click', async () => {
+        const voterId = voterIdInput.value.trim();
+        if (!voterId) {
+            alert("Please enter your Voter ID");
+            return;
+        }
+
+        verifyBtn.disabled = true;
+        verifyBtn.textContent = "Verifying...";
+        statusText.textContent = "Status: Analyzing features...";
+
+        // Simulate scan progress
+        let progress = 0;
+        const interval = setInterval(() => {
+            progress += 5;
+            if (progress > 90) clearInterval(interval);
+            progressBar.style.width = progress + "%";
+            matchPercentage.textContent = progress + "%";
+        }, 100);
+
+        const canvas = document.createElement('canvas');
+        canvas.width = video.videoWidth || 640;
+        canvas.height = video.videoHeight || 480;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(video, 0, 0);
+        const imageData = canvas.toDataURL('image/jpeg');
+
+        try {
+            const response = await fetch('/verify-face', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ image: imageData, voter_id: voterId })
+            });
+
+            const result = await response.json();
+            clearInterval(interval);
+
+            if (result.success) {
+                progressBar.style.width = "100%";
+                matchPercentage.textContent = "100%";
+                statusText.textContent = "Status: Identity Verified";
+                statusText.style.color = "var(--success-500)";
+
+                setTimeout(() => {
+                    window.location.href = result.redirect;
+                }, 1000);
+            } else {
+                progressBar.style.width = "0%";
+                matchPercentage.textContent = "0%";
+                statusText.textContent = "Status: " + result.message;
+                statusText.style.color = "var(--error-500)";
+                verifyBtn.disabled = false;
+                verifyBtn.textContent = "Retry Verification";
+            }
+        } catch (err) {
+            clearInterval(interval);
+            console.error("Verification error:", err);
+            statusText.textContent = "Status: Network Error";
+            statusText.style.color = "var(--error-500)";
+            verifyBtn.disabled = false;
+            verifyBtn.textContent = "Retry Verification";
+        }
+    });
+
+    setupCamera();
+</script>
+
+<style>
+    @keyframes pulse {
+        0% {
+            transform: scale(1);
+            opacity: 1;
+        }
+
+        50% {
+            transform: scale(1.4);
+            opacity: 0.6;
+        }
+
+        100% {
+            transform: scale(1);
+            opacity: 1;
+        }
+    }
+</style>
+{% endblock %}

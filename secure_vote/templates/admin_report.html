@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="fade-in">
+    <div style="margin-bottom: 24px;">
+        <h1 style="font-size: 1.7rem; font-weight: 700; margin-bottom: 6px;">Admin Report</h1>
+        <p class="text-muted" style="margin-top: 4px;">
+            Election: <strong>{{ election.title if election else 'N/A' }}</strong>
+        </p>
+    </div>
+
+    <div class="card" style="margin-bottom: 24px;">
+        <div style="display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;">
+            <div>
+                <div style="font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: var(--text-secondary);">Total Votes</div>
+                <div style="font-size: 2rem; font-weight: 700; margin-top: 4px;">{{ total_votes }}</div>
+            </div>
+            <div>
+                <div style="font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: var(--text-secondary);">Verified Identities</div>
+                <div style="font-size: 2rem; font-weight: 700; margin-top: 4px;">{{ online_voters }}</div>
+            </div>
+        </div>
+    </div>
+
+    {% if candidate_votes and candidate_votes|length > 0 %}
+    <article class="card" style="padding: 0; overflow: hidden;">
+        <div style="padding: 24px; border-bottom: 1px solid var(--border-subtle);">
+            <h2 style="font-size: 1.1rem; font-weight: 700;">Candidate Vote Totals</h2>
+            <p class="text-muted" style="margin-top: 6px;">Counts are based on stored votes for the selected election.</p>
+        </div>
+
+        <table style="width: 100%; border-collapse: collapse; text-align: left;">
+            <thead>
+                <tr style="background: var(--bg-page); font-size: 0.75rem; color: var(--text-secondary); font-weight: 700; text-transform: uppercase;">
+                    <th style="padding: 14px 20px;">Candidate</th>
+                    <th style="padding: 14px 20px;">Votes</th>
+                </tr>
+            </thead>
+            <tbody style="font-size: 0.95rem;">
+                {% for row in candidate_votes %}
+                <tr style="border-bottom: 1px solid var(--border-subtle);">
+                    <td style="padding: 14px 20px; font-weight: 600;">{{ row.name }}</td>
+                    <td style="padding: 14px 20px; font-family: var(--font-mono);">{{ row.votes }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </article>
+    {% else %}
+    <div class="card" style="padding: 40px; text-align: center; color: var(--text-secondary);">
+        No votes recorded yet for this election.
+    </div>
+    {% endif %}
+
+    <div style="margin-top: 18px;">
+        <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline" style="text-decoration: none;">Back to Admin Dashboard</a>
+    </div>
+</div>
+{% endblock %}
+

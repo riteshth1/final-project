@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="auth-card fade-in" style="max-width: 500px; margin: 60px auto;">
+    <div style="text-align: center; margin-bottom: 32px;">
+        <h2 style="font-size: 1.75rem; font-weight: 700; color: var(--text-primary);">Voter Registration</h2>
+        <p style="color: var(--text-secondary); margin-top: 8px;">Create your secure digital voting identity.</p>
+    </div>
+
+    <form method="POST" id="registrationForm">
+        <div style="margin-bottom: 24px;">
+            <label
+                style="display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Full
+                Name</label>
+            <input type="text" name="full_name" required
+                style="width: 100%; padding: 12px 16px; border-radius: 8px; border: 1px solid var(--border-subtle); outline: none;"
+                placeholder="e.g. Alex Johnson">
+        </div>
+
+        <div style="margin-bottom: 24px;">
+            <label
+                style="display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Voter
+                ID Number</label>
+            <input type="text" name="voter_id" required
+                style="width: 100%; padding: 12px 16px; border-radius: 8px; border: 1px solid var(--border-subtle); outline: none;"
+                placeholder="e.g. V-123456">
+        </div>
+
+        <div style="margin-bottom: 32px;">
+            <label
+                style="display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 12px;">Biometric
+                Enrollment</label>
+            <div id="camera-container"
+                style="position: relative; width: 100%; aspect-ratio: 4/3; background: #000; border-radius: 12px; overflow: hidden; margin-bottom: 16px;">
+                <video id="video" width="100%" height="100%" autoplay playsinline style="object-fit: cover;"></video>
+                <div id="scan-overlay"
+                    style="position: absolute; inset: 0; border: 2px solid var(--primary-500); border-radius: 50%; margin: 20px; opacity: 0.5; pointer-events: none;">
+                </div>
+            </div>
+            <button type="button" id="captureBtn" class="btn btn-outline" style="width: 100%;">Capture Face
+                Encoding</button>
+            <input type="hidden" name="image" id="imageInput">
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%; padding: 14px;">Complete Registration</button>
+    </form>
+
+    <div style="text-align: center; margin-top: 24px;">
+        <p style="font-size: 0.9rem; color: var(--text-secondary);">Already registered? <a
+                href="{{ url_for('auth.biometric_login') }}"
+                style="color: var(--primary-500); text-decoration: none; font-weight: 600;">Sign In</a></p>
+    </div>
+</div>
+
+<script>
+    const video = document.getElementById('video');
+    const captureBtn = document.getElementById('captureBtn');
+    const imageInput = document.getElementById('imageInput');
+    const form = document.getElementById('registrationForm');
+
+    async function setupCamera() {
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+            video.srcObject = stream;
+        } catch (err) {
+            console.error("Error accessing camera:", err);
+            alert("Camera access is required for biometric registration.");
+        }
+    }
+
+    captureBtn.addEventListener('click', () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        canvas.getContext('2d').drawImage(video, 0, 0);
+        const dataUrl = canvas.toDataURL('image/jpeg');
+        imageInput.value = dataUrl;
+        captureBtn.textContent = "Face Captured ✓";
+        captureBtn.classList.replace('btn-outline', 'btn-success');
+    });
+
+    setupCamera();
+</script>
+{% endblock %}
